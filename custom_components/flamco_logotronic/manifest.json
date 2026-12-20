@@ -1,0 +1,17 @@
+{
+  "domain": "flamco_logotronic",
+  "name": "Flamco LogoTronic",
+  "bluetooth": [
+    { "local_name": "HVC *", "connectable": true },
+    { "local_name": "hvc *", "connectable": true }
+  ],
+  "codeowners": ["@v1nc3nt89"],
+  "config_flow": true,
+  "dependencies": ["bluetooth_adapters"],
+  "documentation": "https://github.com/v1nc3nt89/ha-flamco-logotronic",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/v1nc3nt89/ha-flamco-logotronic/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

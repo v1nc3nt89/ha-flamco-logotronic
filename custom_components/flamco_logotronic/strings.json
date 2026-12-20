@@ -1,0 +1,120 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Select controller",
+        "description": "Pick your own LogoTronic. Controllers of neighbours may also be listed.",
+        "data": {
+          "address": "Device"
+        }
+      },
+      "credentials": {
+        "title": "Connect to {name}",
+        "description": "The passkey (6 digits) is on the QR label of the controller. The ESN (8 hexadecimal characters) is the device identifier the controller uses in its frames; see the README for how to find it. Close the Flamconnect app first: the controller accepts only one connection. The test connection takes about 30 seconds.",
+        "data": {
+          "passkey": "Passkey",
+          "esn": "ESN"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect, pair or read. Check the passkey and ESN, close the Flamconnect app and try again.",
+      "invalid_esn": "The ESN must be 8 hexadecimal characters.",
+      "invalid_passkey": "The passkey must be 6 digits.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This controller is already configured.",
+      "no_devices_found": "No LogoTronic controller found by a connectable local Bluetooth adapter."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "primary_supply_temperature": {
+        "name": "Primary supply temperature"
+      },
+      "primary_return_temperature": {
+        "name": "Primary return temperature"
+      },
+      "dhw_temperature": {
+        "name": "Hot water temperature"
+      },
+      "heating_supply_temperature": {
+        "name": "Heating supply temperature"
+      },
+      "heating_pressure": {
+        "name": "Heating pressure"
+      },
+      "dhw_flow": {
+        "name": "Hot water flow"
+      },
+      "dhw_power": {
+        "name": "Hot water power"
+      },
+      "dhw_valve": {
+        "name": "Hot water valve"
+      },
+      "heating_valve": {
+        "name": "Heating valve"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "dhw": "Hot water",
+          "heating": "Heating",
+          "standby": "Standby",
+          "frost_protection": "Frost protection",
+          "maintenance": "Maintenance",
+          "unknown": "Unknown"
+        }
+      },
+      "heating_state": {
+        "name": "Heating circuit state",
+        "state": {
+          "idle": "Idle",
+          "regulating": "Regulating",
+          "transition": "Transition",
+          "paused_dhw_priority": "Paused (hot water priority)",
+          "starting": "Starting"
+        }
+      },
+      "dhw_state": {
+        "name": "Hot water state",
+        "state": {
+          "idle": "Idle",
+          "tapping": "Tapping"
+        }
+      }
+    },
+    "binary_sensor": {
+      "tapping": {
+        "name": "Tapping"
+      },
+      "heating": {
+        "name": "Heating"
+      },
+      "heat_demand": {
+        "name": "Heat demand"
+      },
+      "heating_pump": {
+        "name": "Heating pump"
+      }
+    },
+    "switch": {
+      "pause": {
+        "name": "Pause connection"
+      }
+    }
+  }
+}

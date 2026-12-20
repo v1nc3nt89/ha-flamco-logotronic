@@ -1,0 +1,120 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Kies de controller",
+        "description": "Kies je eigen LogoTronic. Controllers van de buren kunnen ook in de lijst staan.",
+        "data": {
+          "address": "Apparaat"
+        }
+      },
+      "credentials": {
+        "title": "Verbinden met {name}",
+        "description": "De passkey (6 cijfers) staat op het QR-label van de controller. De ESN (8 hexadecimale tekens) is de apparaat-ID die de controller in zijn berichten gebruikt; zie de README hoe je die vindt. Sluit eerst de Flamconnect-app: de controller accepteert maar één verbinding. De testverbinding duurt ongeveer 30 seconden.",
+        "data": {
+          "passkey": "Passkey",
+          "esn": "ESN"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbinden, koppelen of lezen is mislukt. Controleer passkey en ESN, sluit de Flamconnect-app en probeer opnieuw.",
+      "invalid_esn": "De ESN moet uit 8 hexadecimale tekens bestaan.",
+      "invalid_passkey": "De passkey moet uit 6 cijfers bestaan.",
+      "unknown": "Onverwachte fout."
+    },
+    "abort": {
+      "already_configured": "Deze controller is al ingesteld.",
+      "no_devices_found": "Geen LogoTronic gevonden via een lokale Bluetooth-adapter die kan verbinden."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Uitlezen",
+        "data": {
+          "scan_interval": "Uitleesinterval (seconden)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "primary_supply_temperature": {
+        "name": "Primaire aanvoertemperatuur"
+      },
+      "primary_return_temperature": {
+        "name": "Primaire retourtemperatuur"
+      },
+      "dhw_temperature": {
+        "name": "Tapwatertemperatuur"
+      },
+      "heating_supply_temperature": {
+        "name": "CV-aanvoertemperatuur"
+      },
+      "heating_pressure": {
+        "name": "CV-druk"
+      },
+      "dhw_flow": {
+        "name": "Tapdebiet"
+      },
+      "dhw_power": {
+        "name": "Tapvermogen"
+      },
+      "dhw_valve": {
+        "name": "Tapwaterventiel"
+      },
+      "heating_valve": {
+        "name": "CV-ventiel"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "dhw": "Tapwater",
+          "heating": "Verwarmen",
+          "standby": "Stand-by",
+          "frost_protection": "Vorstbeveiliging",
+          "maintenance": "Onderhoud",
+          "unknown": "Onbekend"
+        }
+      },
+      "heating_state": {
+        "name": "Toestand CV-circuit",
+        "state": {
+          "idle": "Geen vraag",
+          "regulating": "Regelen",
+          "transition": "Overgang",
+          "paused_dhw_priority": "Pauze (tapwatervoorrang)",
+          "starting": "Opstarten"
+        }
+      },
+      "dhw_state": {
+        "name": "Toestand tapwater",
+        "state": {
+          "idle": "Rust",
+          "tapping": "Tappen"
+        }
+      }
+    },
+    "binary_sensor": {
+      "tapping": {
+        "name": "Tappen"
+      },
+      "heating": {
+        "name": "CV actief"
+      },
+      "heat_demand": {
+        "name": "Warmtevraag"
+      },
+      "heating_pump": {
+        "name": "CV-pomp"
+      }
+    },
+    "switch": {
+      "pause": {
+        "name": "Verbinding pauzeren"
+      }
+    }
+  }
+}
