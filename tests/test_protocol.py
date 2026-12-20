@@ -1,18 +1,8 @@
 """Tests for the frame protocol (no Home Assistant needed)."""
 
-import importlib.util
-from pathlib import Path
-import sys
-
 import pytest
 
-_spec = importlib.util.spec_from_file_location(
-    "protocol",
-    Path(__file__).parents[1] / "custom_components" / "flamco_logotronic" / "protocol.py",
-)
-p = importlib.util.module_from_spec(_spec)
-sys.modules["protocol"] = p
-_spec.loader.exec_module(p)
+from flamco_logotronic import protocol as p
 
 # Example ESN and frames from the protocol documentation (not a real device).
 ESN = 0x12345678
@@ -40,8 +30,6 @@ def test_unknown_address_refused():
             p.build_read_frame(ESN, address)
 
 
-def test_poll_addresses_allowed():
-    assert set(p.POLL_ADDRESSES) <= p.READ_ALLOWLIST
 
 
 def _reply(address: int, payload: bytes, command: int = p.CMD_READ) -> bytes:

@@ -18,10 +18,13 @@ Not affiliated with Flamco or any heat supplier. Use at your own risk.
 | Hot water flow | L/min | 0x2101 |
 | Hot water power | kW | 0x209B |
 | Hot water valve / heating valve | % | 0x2202 / 0x3203 |
+| Hot water power (calculated) | kW | flow × (T4 − cold water) |
+| Hot water energy (for the Energy dashboard) | GJ (like the heat meter) | integrated from the calculated power |
 | Status (hot water, heating, standby, …) | | 0x0050 |
 | Heating circuit state, hot water state (diagnostic) | | 0x1316 / 0x130C |
 | Tapping, heating, heat demand, heating pump | on/off | |
 | **Pause connection** (switch) | | |
+| **Cold water temperature** (setting) | °C | used for the calculated power and energy |
 
 The controller accepts only one Bluetooth connection. Turn on **Pause connection** when you want to use the Flamconnect app; turn it off again afterwards.
 
@@ -50,18 +53,33 @@ You need two values:
 
 Close the Flamconnect app before setting up. The test connection (connect, pair, check that the unit is commissioned) takes about 30 seconds.
 
-The polling interval (default 10 s) can be changed under **Configure**.
+The calculated hot water power and energy need the cold water temperature, which the unit does not measure. Two ways to provide it:
+
+- the **Cold water temperature** setting on the device page (default 10 °C). Adjust it a few times a year (tap water is colder in winter than in summer; each degree off is about 2 % in the calculated energy), by hand or with an automation;
+- or, under **Configure**, select a temperature sensor, for example one on the cold water pipe. When that sensor has no value, the setting is used.
+
+Under **Configure** you can also set the seconds between rounds (default 1).
 
 ## How it works
 
 - Connects once and keeps the connection open; reconnects with pairing after a dropped connection.
+- Every round (default every second) only the operation mode (0x0050) is read. It changes at the same moment as, or before, the hot water flow and the heating valve, so it decides what else is read:
+
+  | Mode | Read every round | Less often |
+  |---|---|---|
+  | Hot water | flow, T4, hot water valve, power, primary supply/return | rest every 60 s |
+  | Heating | heating valve, heating supply, primary supply/return, heating state | pressure and pump every 10 s, rest every 60 s |
+  | Standby | | primary supply/return and T4 every 30 s, rest every 60 s |
+
+  On every change of the mode everything is read once, so start and end values are recorded.
+- A single failed round keeps the last values; entities become unavailable after 3 failed rounds in a row.
 - Registers a small BlueZ agent on the system D-Bus that answers the passkey request.
 - Before polling it checks that the unit is commissioned; otherwise it stops.
 - A read without reply is retried up to 3 times (0.5 / 1 / 2 s). The number of retries is shown in the diagnostics download.
 
 ## Not (yet) included
 
-- Energy (kWh). Hot water energy can be estimated from flow and temperatures; space heating needs a calibrated valve model. Planned.
+- Space heating energy. There is no secondary flow meter or return sensor on the heating side, so it needs a calibrated valve model. Planned.
 - Writing settings. Not planned for this integration.
 
 ## License

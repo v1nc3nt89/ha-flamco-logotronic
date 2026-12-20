@@ -33,8 +33,13 @@
     "step": {
       "init": {
         "title": "Uitlezen",
+        "description": "De status wordt elke ronde gelezen; andere waarden elke ronde tijdens tappen of verwarmen en elke 30–60 s in stand-by.",
         "data": {
-          "scan_interval": "Uitleesinterval (seconden)"
+          "fast_interval": "Seconden tussen rondes",
+          "cold_water_sensor": "Sensor koudwatertemperatuur (optioneel)"
+        },
+        "data_description": {
+          "cold_water_sensor": "Bijvoorbeeld een voeler op de koudwaterleiding. Gebruikt voor het berekende tapvermogen en de tapwater-energie. Zonder sensor, of als die geen waarde heeft, wordt de instelling Koudwatertemperatuur van het apparaat gebruikt."
         }
       }
     }
@@ -95,6 +100,12 @@
           "idle": "Rust",
           "tapping": "Tappen"
         }
+      },
+      "dhw_power_calculated": {
+        "name": "Tapvermogen (berekend)"
+      },
+      "dhw_energy": {
+        "name": "Tapwater-energie"
       }
     },
     "binary_sensor": {
@@ -114,6 +125,11 @@
     "switch": {
       "pause": {
         "name": "Verbinding pauzeren"
+      }
+    },
+    "number": {
+      "cold_water_temperature": {
+        "name": "Koudwatertemperatuur"
       }
     }
   }

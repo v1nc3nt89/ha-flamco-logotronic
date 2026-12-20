@@ -8,11 +8,20 @@ MODEL = "LogoTronic"
 
 CONF_PASSKEY = "passkey"
 CONF_ESN = "esn"
-CONF_SCAN_INTERVAL = "scan_interval"
+CONF_FAST_INTERVAL = "fast_interval"
+CONF_COLD_WATER_SENSOR = "cold_water_sensor"
 
-DEFAULT_SCAN_INTERVAL = 10  # seconds
-MIN_SCAN_INTERVAL = 5
-MAX_SCAN_INTERVAL = 300
+DEFAULT_FAST_INTERVAL = 1  # seconds between rounds; the mode register is read every round
+MIN_FAST_INTERVAL = 1
+MAX_FAST_INTERVAL = 10
+DEFAULT_COLD_WATER_TEMP = 10.0  # °C, used for the calculated hot water power
+MIN_COLD_WATER_TEMP = 0.0
+MAX_COLD_WATER_TEMP = 25.0
+
+# Calculated hot water power: an integration gap longer than this is not bridged.
+MAX_INTEGRATION_GAP = 10.0  # seconds
+# Consecutive failed rounds before entities become unavailable.
+MAX_FAILED_ROUNDS = 3
 
 WRITE_CHAR_UUID = "a6b80002-ac25-4f3c-aa25-9121ab9c5d18"
 NOTIFY_CHAR_UUID = "a6b80003-ac25-4f3c-aa25-9121ab9c5d18"

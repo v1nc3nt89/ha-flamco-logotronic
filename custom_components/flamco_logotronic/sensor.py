@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.components.sensor import (
+    RestoreSensor,
     SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
@@ -15,6 +16,7 @@ from homeassistant.components.sensor import (
 from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
+    UnitOfEnergy,
     UnitOfPower,
     UnitOfPressure,
     UnitOfTemperature,
@@ -161,7 +163,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(LogoTronicSensor(coordinator, desc) for desc in SENSORS)
+    entities: list[SensorEntity] = [LogoTronicSensor(coordinator, d) for d in SENSORS]
+    entities += [LogoTronicCalculatedPower(coordinator), LogoTronicEnergy(coordinator)]
+    async_add_entities(entities)
 
 
 class LogoTronicSensor(LogoTronicEntity, SensorEntity):
@@ -195,3 +199,79 @@ class LogoTronicSensor(LogoTronicEntity, SensorEntity):
         if payload is None or self.entity_description.attrs_fn is None:
             return None
         return self.entity_description.attrs_fn(payload)
+
+
+class LogoTronicCalculatedPower(LogoTronicEntity, SensorEntity):
+    """Hot water power from flow × (T4 − cold water temperature)."""
+
+    _attr_translation_key = "dhw_power_calculated"
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfPower.KILO_WATT
+    _attr_suggested_display_precision = 1
+
+    def __init__(self, coordinator: LogoTronicCoordinator) -> None:
+        super().__init__(coordinator, "dhw_power_calculated")
+
+    @property
+    def available(self) -> bool:
+        data = self.coordinator.data
+        return super().available and data is not None and data.dhw_power_calc is not None
+
+    @property
+    def native_value(self) -> float | None:
+        data = self.coordinator.data
+        return None if data is None else data.dhw_power_calc
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        from_sensor = self.coordinator.cold_water_from_sensor
+        return {
+            "cold_water_temperature": self.coordinator.cold_water_temp,
+            "cold_water_source": "manual" if from_sensor is None else "sensor",
+        }
+
+
+KWH_TO_GJ = 0.0036
+
+
+class LogoTronicEnergy(LogoTronicEntity, RestoreSensor):
+    """Running total of the calculated hot water energy, in GJ like the heat meter.
+
+    The coordinator integrates in kWh; this sensor reports GJ (1 kWh = 0.0036 GJ).
+    """
+
+    _attr_translation_key = "dhw_energy"
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_native_unit_of_measurement = UnitOfEnergy.GIGA_JOULE
+    _attr_suggested_display_precision = 4
+
+    def __init__(self, coordinator: LogoTronicCoordinator) -> None:
+        super().__init__(coordinator, "dhw_energy")
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last = await self.async_get_last_sensor_data()
+        if last is None or last.native_value is None:
+            return
+        try:
+            value = float(last.native_value)
+        except (TypeError, ValueError):
+            return
+        if last.native_unit_of_measurement == UnitOfEnergy.KILO_WATT_HOUR:
+            self.coordinator.restore_energy(value)  # stored in kWh
+        else:
+            self.coordinator.restore_energy(value / KWH_TO_GJ)
+
+    @property
+    def available(self) -> bool:
+        data = self.coordinator.data
+        return super().available and data is not None and data.dhw_energy is not None
+
+    @property
+    def native_value(self) -> float | None:
+        data = self.coordinator.data
+        if data is None or data.dhw_energy is None:
+            return None
+        return round(data.dhw_energy * KWH_TO_GJ, 6)

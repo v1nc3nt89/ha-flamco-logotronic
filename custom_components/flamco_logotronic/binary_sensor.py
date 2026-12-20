@@ -16,6 +16,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import protocol as p
 from .coordinator import LogoTronicConfigEntry, LogoTronicCoordinator
 from .entity import LogoTronicEntity
+from .schedule import MODE_HEAT_ACTIVE, is_dhw, is_heating
 
 PARALLEL_UPDATES = 0
 
@@ -28,20 +29,23 @@ class LogoTronicBinaryDescription(BinarySensorEntityDescription):
     is_on_fn: Callable[[dict[int, bytes]], bool | None]
 
 
+def _mode(raw: dict[int, bytes]) -> int | None:
+    return p.decode_u16(raw.get(p.ADDR_OPERATION_MODE, b""))
+
+
 def _tapping(raw: dict[int, bytes]) -> bool | None:
-    flow = p.decode_flow_l_min(raw.get(p.ADDR_DHW_FLOW, b""))
-    state = p.decode_small(raw.get(p.ADDR_DHW_STATE, b""))
-    if flow is None and state is None:
-        return None
-    return bool(flow) or state == 2
+    mode = _mode(raw)
+    return None if mode is None else is_dhw(mode)
 
 
 def _heating(raw: dict[int, bytes]) -> bool | None:
-    valve = p.decode_percent10(raw.get(p.ADDR_HEATING_VALVE, b""))
-    state = p.decode_small(raw.get(p.ADDR_HEATING_STATE, b""))
-    if valve is None and state is None:
-        return None
-    return bool(valve) or state == 5
+    mode = _mode(raw)
+    return None if mode is None else is_heating(mode)
+
+
+def _heat_demand(raw: dict[int, bytes]) -> bool | None:
+    mode = _mode(raw)
+    return None if mode is None else bool(mode & MODE_HEAT_ACTIVE)
 
 
 def _flag(address: int) -> Callable[[dict[int, bytes]], bool | None]:
@@ -56,22 +60,22 @@ BINARY_SENSORS: tuple[LogoTronicBinaryDescription, ...] = (
     LogoTronicBinaryDescription(
         key="tapping",
         translation_key="tapping",
-        addresses=(p.ADDR_DHW_FLOW, p.ADDR_DHW_STATE),
+        addresses=(p.ADDR_OPERATION_MODE,),
         is_on_fn=_tapping,
         device_class=BinarySensorDeviceClass.RUNNING,
     ),
     LogoTronicBinaryDescription(
         key="heating",
         translation_key="heating",
-        addresses=(p.ADDR_HEATING_VALVE, p.ADDR_HEATING_STATE),
+        addresses=(p.ADDR_OPERATION_MODE,),
         is_on_fn=_heating,
         device_class=BinarySensorDeviceClass.HEAT,
     ),
     LogoTronicBinaryDescription(
         key="heat_demand",
         translation_key="heat_demand",
-        addresses=(p.ADDR_HEAT_DEMAND,),
-        is_on_fn=_flag(p.ADDR_HEAT_DEMAND),
+        addresses=(p.ADDR_OPERATION_MODE,),
+        is_on_fn=_heat_demand,
     ),
     LogoTronicBinaryDescription(
         key="heating_pump",

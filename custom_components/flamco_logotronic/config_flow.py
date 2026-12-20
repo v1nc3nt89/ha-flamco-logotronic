@@ -20,16 +20,18 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_ADDRESS
 from homeassistant.core import callback
+from homeassistant.helpers import selector
 
 from .client import LogoTronicClient, LogoTronicError
 from .const import (
     CONF_ESN,
     CONF_PASSKEY,
-    CONF_SCAN_INTERVAL,
-    DEFAULT_SCAN_INTERVAL,
+    CONF_COLD_WATER_SENSOR,
+    CONF_FAST_INTERVAL,
+    DEFAULT_FAST_INTERVAL,
     DOMAIN,
-    MAX_SCAN_INTERVAL,
-    MIN_SCAN_INTERVAL,
+    MAX_FAST_INTERVAL,
+    MIN_FAST_INTERVAL,
 )
 from .protocol import parse_esn
 
@@ -56,6 +58,7 @@ class LogoTronicConfigFlow(ConfigFlow, domain=DOMAIN):
         self._address: str | None = None
         self._name: str | None = None
         self._discovered: dict[str, str] = {}
+        self._names: dict[str, str] = {}
 
     @staticmethod
     @callback
@@ -77,7 +80,7 @@ class LogoTronicConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         if user_input is not None:
             self._address = user_input[CONF_ADDRESS]
-            self._name = self._discovered.get(self._address, self._address)
+            self._name = self._names.get(self._address, self._address)
             await self.async_set_unique_id(self._address, raise_on_progress=False)
             self._abort_if_unique_id_configured()
             return await self.async_step_credentials()
@@ -86,6 +89,7 @@ class LogoTronicConfigFlow(ConfigFlow, domain=DOMAIN):
         for info in async_discovered_service_info(self.hass, connectable=True):
             if _is_logotronic(info) and info.address not in configured:
                 self._discovered[info.address] = f"{info.name} ({info.address})"
+                self._names[info.address] = info.name or info.address
         if not self._discovered:
             return self.async_abort(reason="no_devices_found")
         return self.async_show_form(
@@ -141,21 +145,28 @@ class LogoTronicConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class LogoTronicOptionsFlow(OptionsFlow):
-    """Polling interval."""
+    """Polling interval and optional cold water temperature sensor."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(data=user_input)
-        current = self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+        options = self.config_entry.options
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_FAST_INTERVAL,
+                    default=options.get(CONF_FAST_INTERVAL, DEFAULT_FAST_INTERVAL),
+                ): vol.All(
+                    vol.Coerce(int), vol.Range(min=MIN_FAST_INTERVAL, max=MAX_FAST_INTERVAL)
+                ),
+                vol.Optional(CONF_COLD_WATER_SENSOR): selector.EntitySelector(
+                    selector.EntitySelectorConfig(domain="sensor", device_class="temperature")
+                ),
+            }
+        )
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(
-                        vol.Coerce(int), vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL)
-                    )
-                }
-            ),
+            data_schema=self.add_suggested_values_to_schema(schema, dict(options)),
         )

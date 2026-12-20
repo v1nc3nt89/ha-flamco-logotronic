@@ -33,8 +33,13 @@
     "step": {
       "init": {
         "title": "Polling",
+        "description": "The operation mode is read every round; other values are read every round while tapping or heating and every 30–60 s in standby.",
         "data": {
-          "scan_interval": "Polling interval (seconds)"
+          "fast_interval": "Seconds between rounds",
+          "cold_water_sensor": "Cold water temperature sensor (optional)"
+        },
+        "data_description": {
+          "cold_water_sensor": "For example a sensor on the cold water pipe. Used for the calculated hot water power and energy. Without it, or when it has no value, the Cold water temperature setting of the device is used."
         }
       }
     }
@@ -95,6 +100,12 @@
           "idle": "Idle",
           "tapping": "Tapping"
         }
+      },
+      "dhw_power_calculated": {
+        "name": "Hot water power (calculated)"
+      },
+      "dhw_energy": {
+        "name": "Hot water energy"
       }
     },
     "binary_sensor": {
@@ -114,6 +125,11 @@
     "switch": {
       "pause": {
         "name": "Pause connection"
+      }
+    },
+    "number": {
+      "cold_water_temperature": {
+        "name": "Cold water temperature"
       }
     }
   }

@@ -60,23 +60,6 @@ READ_ALLOWLIST: frozenset[int] = frozenset(
     }
 )
 
-# Addresses polled on every update (everything except the start-up check).
-POLL_ADDRESSES: tuple[int, ...] = (
-    ADDR_DHW_FLOW,
-    ADDR_OPERATION_MODE,
-    ADDR_DHW_STATE,
-    ADDR_HEATING_STATE,
-    ADDR_DHW_VALVE,
-    ADDR_HEATING_VALVE,
-    ADDR_DHW_POWER,
-    ADDR_DHW_TEMP,
-    ADDR_PRIMARY_SUPPLY_TEMP,
-    ADDR_PRIMARY_RETURN_TEMP,
-    ADDR_HEATING_SUPPLY_TEMP,
-    ADDR_HEATING_PRESSURE,
-    ADDR_HEAT_DEMAND,
-    ADDR_HEATING_PUMP,
-)
 
 TEMP_NOT_CONNECTED = 32767
 

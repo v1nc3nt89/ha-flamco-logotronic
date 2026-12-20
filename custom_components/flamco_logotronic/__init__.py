@@ -7,7 +7,12 @@ from homeassistant.core import HomeAssistant
 
 from .coordinator import LogoTronicConfigEntry, LogoTronicCoordinator
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR, Platform.SWITCH]
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.NUMBER,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: LogoTronicConfigEntry) -> bool:
